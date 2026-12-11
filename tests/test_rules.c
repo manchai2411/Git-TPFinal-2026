@@ -29,6 +29,17 @@ static Cell **createBlinker(void)
     return grid;
 }
 
+/* Bloc 2x2 (motif stable) en (5, 5) */
+static Cell **createBlock(void)
+{
+    Cell **grid = createEmptyGrid();
+    grid[5][5].status = ALIVE;
+    grid[5][6].status = ALIVE;
+    grid[6][5].status = ALIVE;
+    grid[6][6].status = ALIVE;
+    return grid;
+}
+
 static void testNextState(void)
 {
     printf("nextState\n");
@@ -68,11 +79,49 @@ static void testBlinker(void)
     freeGrid(grid);
 }
 
+static void testCountAliveCells(void)
+{
+    printf("countAliveCells\n");
+    Cell **empty = createEmptyGrid();
+    CHECK(countAliveCells(empty) == 0, "une grille vide a 0 cellule vivante");
+    freeGrid(empty);
+
+    Cell **grid = createBlinker();
+    CHECK(countAliveCells(grid) == 3, "le clignotant a 3 cellules vivantes");
+    grid[0][0].status = ALIVE;
+    CHECK(countAliveCells(grid) == 4, "après ajout d'une cellule, 4 cellules vivantes");
+    freeGrid(grid);
+
+    CHECK(countAliveCells(NULL) == 0, "une grille NULL a 0 cellule vivante");
+}
+
+static void testGridsAreEqual(void)
+{
+    printf("gridsAreEqual\n");
+    Cell **a = createBlinker();
+    Cell **b = copyGrid(a);
+    CHECK(gridsAreEqual(a, b) == 1, "une grille et sa copie sont identiques");
+    b[0][0].status = ALIVE;
+    CHECK(gridsAreEqual(a, b) == 0, "deux grilles qui diffèrent d'une cellule sont différentes");
+    CHECK(gridsAreEqual(a, NULL) == 0, "une grille comparée à NULL n'est pas identique");
+    freeGrid(a);
+    freeGrid(b);
+
+    Cell **block = createBlock();
+    Cell **before = copyGrid(block);
+    nextGeneration(block);
+    CHECK(gridsAreEqual(before, block) == 1, "un bloc est identique après une génération (stable)");
+    freeGrid(block);
+    freeGrid(before);
+}
+
 int main(void)
 {
     testNextState();
     testCountNeighbours();
     testBlinker();
+    testCountAliveCells();
+    testGridsAreEqual();
 
     if (failures > 0) {
         printf("\n%d test(s) en échec\n", failures);
