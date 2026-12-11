@@ -45,3 +45,26 @@ int askInt(const char *question)
         printf("Saisie invalide, veuillez entrer un nombre.\n");
     }
 }
+
+int askString(const char *question, char *buffer, int size)
+{
+    while (1) {
+        printf("%s", question);
+        if (fgets(buffer, size, stdin) == NULL) {
+            return -1;
+        }
+        if (strchr(buffer, '\n') == NULL) {
+            /* Saisie trop longue : on vide le reste de la ligne */
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {
+            }
+            printf("Saisie trop longue.\n");
+            continue;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        if (buffer[0] != '\0') {
+            return 0;
+        }
+        printf("Saisie vide, recommencez.\n");
+    }
+}

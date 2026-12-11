@@ -15,4 +15,7 @@ void printMenu(void);
 /* Pose une question et lit un entier au clavier (redemande tant que la saisie est invalide). */
 int askInt(const char *question);
 
+/* Pose une question et lit une chaîne non vide (sans le '\n') dans buffer. Retourne 0 si OK, -1 si fin d'entrée. */
+int askString(const char *question, char *buffer, int size);
+
 #endif
