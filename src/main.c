@@ -10,7 +10,7 @@
 #include "display.h"
 #include "settings.h"
 
-static void settingsMenu(void)
+static void settingsMenu(Cell ***grid, int *generation)
 {
     Settings *settings = getSettings();
     int choice;
@@ -44,9 +44,39 @@ static void settingsMenu(void)
                 printf("Symboles modifiés.\n");
                 break;
 
-            case 2:
-                printf("Fonctionnalité à venir.\n");
+            case 2: {
+                int density;
+
+                do {
+                    density = askInt("Densité (0 à 100) : ");
+
+                    if (density < 0 || density > 100) {
+                        printf("Pourcentage invalide.\n");
+                    }
+
+                } while (density < 0 || density > 100);
+
+                int oldDensity = settings->density;
+                settings->density = density;
+
+                Cell **newGrid = createRandomGrid();
+
+                if (newGrid == NULL) {
+                    settings->density = oldDensity;
+                    printf("Erreur : mémoire insuffisante.\n");
+                    break;
+                }
+
+                freeGrid(*grid);
+                *grid = newGrid;
+                *generation = 0;
+
+                printf("Nouvelle grille créée avec une densité de %d %%.\n",
+                       density);
+
+                printGrid(*grid, *generation);
                 break;
+            }
 
             case 3:
                 printf("Fonctionnalité à venir.\n");
@@ -100,7 +130,7 @@ int main(void)
                 break;
 
             case 5:
-                settingsMenu();
+                settingsMenu(&grid, &generation);
                 printGrid(grid, generation);
                 break;
 

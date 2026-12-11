@@ -4,49 +4,60 @@
 
 #include <stdlib.h>
 #include "grid.h"
+#include "settings.h"
 
 Cell **createEmptyGrid(void)
 {
     Cell **grid = malloc(sizeof(Cell *) * GRID_SIZE);
+
     if (grid == NULL) {
         return NULL;
     }
 
     for (int i = 0; i < GRID_SIZE; i++) {
         grid[i] = malloc(sizeof(Cell) * GRID_SIZE);
+
         if (grid[i] == NULL) {
-            /* On libère les lignes déjà allouées avant d'abandonner */
             for (int j = i - 1; j >= 0; j--) {
                 free(grid[j]);
             }
+
             free(grid);
             return NULL;
         }
+
         for (int j = 0; j < GRID_SIZE; j++) {
             grid[i][j].status = DEAD;
         }
     }
+
     return grid;
 }
 
 Cell **createRandomGrid(void)
 {
     Cell **grid = createEmptyGrid();
+
     if (grid == NULL) {
         return NULL;
     }
 
+    int density = getSettings()->density;
+
     for (int i = 0; i < GRID_SIZE; i++) {
         for (int j = 0; j < GRID_SIZE; j++) {
-            grid[i][j].status = rand() % 2;
+            grid[i][j].status =
+                (rand() % 100 < density) ? ALIVE : DEAD;
         }
     }
+
     return grid;
 }
 
 Cell **copyGrid(Cell **source)
 {
     Cell **copy = createEmptyGrid();
+
     if (copy == NULL) {
         return NULL;
     }
@@ -56,6 +67,7 @@ Cell **copyGrid(Cell **source)
             copy[i][j] = source[i][j];
         }
     }
+
     return copy;
 }
 
@@ -64,8 +76,10 @@ void freeGrid(Cell **grid)
     if (grid == NULL) {
         return;
     }
+
     for (int i = 0; i < GRID_SIZE; i++) {
         free(grid[i]);
     }
+
     free(grid);
 }
