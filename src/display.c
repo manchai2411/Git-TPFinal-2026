@@ -16,6 +16,7 @@ void printGrid(Cell **grid, int generation)
         }
         printf("\n");
     }
+    printf("Population : %d cellules\n", countAliveCells(grid));
 }
 
 void printMenu(void)
