@@ -85,3 +85,17 @@ int countAliveCells(Cell **grid)
     }
     return count;
 }
+
+int gridsAreEqual(Cell **a, Cell **b)
+{
+    if (a == NULL || b == NULL)
+        return 0;
+
+    for (int i = 0; i < GRID_SIZE; i++) {
+        for (int j = 0; j < GRID_SIZE; j++) {
+            if (a[i][j].status != b[i][j].status)
+                return 0;
+        }
+    }
+    return 1;
+}
