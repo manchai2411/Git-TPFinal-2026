@@ -79,7 +79,12 @@ static void settingsMenu(Cell ***grid, int *generation)
             }
 
             case 3:
-                printf("Fonctionnalité à venir.\n");
+                settings->toroidal = !settings->toroidal;
+
+                printf("Bords toriques : %s.\n",
+                       settings->toroidal
+                       ? "activés"
+                       : "désactivés");
                 break;
 
             case 0:
