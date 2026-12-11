@@ -41,6 +41,24 @@ int main(void)
                 generation++;
                 printGrid(grid, generation);
                 break;
+            case 2: {
+                int n = askInt("Nombre de générations (1 à 1000) : ");
+                while (n < 1 || n > 1000) {
+                    printf("Le nombre doit être compris entre 1 et 1000.\n");
+                    n = askInt("Nombre de générations (1 à 1000) : ");
+                }
+
+                for (int k = 0; k < n; k++) {
+                    if (nextGeneration(grid) != 0) {
+                        fprintf(stderr, "Erreur : mémoire insuffisante.\n");
+                        option = 0;
+                        break;
+                    }
+                    generation++;
+                    printGrid(grid, generation);
+                }
+                break;
+            }
             default:
                 printf("Option inconnue.\n");
                 break;
