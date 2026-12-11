@@ -49,13 +49,35 @@ int main(void)
                 }
 
                 for (int k = 0; k < n; k++) {
+                    Cell **previous = copyGrid(grid);
+                    if (previous == NULL) {
+                        fprintf(stderr, "Erreur : mémoire insuffisante.\n");
+                        option = 0;
+                        break;
+                    }
+
                     if (nextGeneration(grid) != 0) {
                         fprintf(stderr, "Erreur : mémoire insuffisante.\n");
+                        freeGrid(previous);
                         option = 0;
                         break;
                     }
                     generation++;
                     printGrid(grid, generation);
+
+                    if (countAliveCells(grid) == 0) {
+                        printf("Population éteinte à la génération %d.\n", generation);
+                        freeGrid(previous);
+                        break;
+                    }
+
+                    if (gridsAreEqual(previous, grid)) {
+                        printf("Population stable depuis la génération %d.\n", generation - 1);
+                        freeGrid(previous);
+                        break;
+                    }
+
+                    freeGrid(previous);
                 }
                 break;
             }
